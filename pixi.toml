@@ -1,0 +1,15 @@
+[workspace]
+authors = ["Andreas Auer <andreas.auer03@gmail.com>"]
+channels = ['conda-forge']
+name = "proximoxi"
+platforms = ['osx-arm64', 'linux-64']
+version = "0.1.0"
+
+[tasks]
+graph = "ansible-inventory --graph"
+
+[dependencies]
+ansible-core = ">=2.22.1,<3"
+
+[activation.env]
+PYTHONWARNINGS = "ignore:DSA is deprecated"
