@@ -1,0 +1,11 @@
+---
+# net address for when i am in the home network
+net_home: 192.168.178
+# net address for when i am in the wireguard network
+net_away: 10.77.178
+
+# switch..
+away: true
+
+# now lets craft the ip based on the switch
+ansible_host: "{{ net_home if not away | bool else net_away }}.{{ host_octet }}"
