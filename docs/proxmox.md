@@ -23,7 +23,7 @@ Datasets auf `tank` (`atime=off`, lz4):
 
 Einstellungen:
 - `zpool set autotrim=on rpool`
-- ZFS-ARC-Limit: 2 GB (`/etc/modprobe.d/zfs.conf`)
+- ZFS-ARC-Limit: **4 GB** seit RAM-Upgrade (`/etc/modprobe.d/zfs.conf`, dann `update-initramfs -u -k all`)
 - Beide SSDs bootfähig (`proxmox-boot-tool status` → 2 ESPs)
 - Monatlicher Scrub läuft automatisch
 
@@ -44,8 +44,8 @@ proxmox-boot-tool status
 
 | CT | Name | Zweck | IP | Ressourcen |
 |---|---|---|---|---|
-| 100 | `vpn-gw` | WireGuard-Gateway | `192.168.178.2` | 1 Core, 256 MB, 2 GB |
-| 101 | `adguard` | DNS-Werbeblocker | `192.168.178.3` | 1 Core, 512 MB, 4 GB, Start order 1 |
-| 102 | `samba` | Netzlaufwerk *(geplant)* | `192.168.178.4` | 1 Core, 512 MB, 4 GB |
+| 100 | `vpn-gw` | WireGuard-Gateway | `192.168.178.7` | 1 Core, 256 MB, 2 GB |
+| 101 | `adguard` | DNS-Werbeblocker | `192.168.178.8` | 1 Core, 512 MB, 4 GB, Start order 1 |
+| 102 | `samba` | Netzlaufwerk *(geplant)* | `192.168.178.9` | 1 Core, 512 MB, 4 GB |
 
 Alle: Debian 13 (`debian-13-standard`), unprivileged, Nesting, Start at boot, Disk auf `local-zfs`.

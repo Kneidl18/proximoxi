@@ -10,9 +10,9 @@ und bleiben erhalten, wenn der Container neu gebaut wird.
 | | |
 |---|---|
 | Container | CT 102 `samba`, Debian 13, unprivileged |
-| IP | `192.168.178.4` (unterwegs `10.77.178.4`) |
+| IP | `192.168.178.9` (unterwegs `10.77.178.9`) |
 | Daten | Host `/tank/data` → Container `/srv/data` |
-| Share | `smb://192.168.178.4/data` |
+| Share | `smb://192.168.178.9/data` |
 
 ## 1. Dataset vorbereiten (Proxmox-Host, Shell)
 
@@ -79,7 +79,7 @@ nano /etc/samba/smb.conf
    server string = proximoxi
    server role = standalone server
    server min protocol = SMB2_10
-   # Nur Heimnetz (VPN-Zugriffe kommen per NAT als 192.168.178.2 an)
+   # Nur Heimnetz (VPN-Zugriffe kommen per NAT als 192.168.178.7 an)
    hosts allow = 192.168.178.0/24 127.0.0.1
    hosts deny = 0.0.0.0/0
    map to guest = never
@@ -115,10 +115,10 @@ systemctl disable --now nmbd 2>/dev/null   # NetBIOS brauchen wir nicht
 ## 5. Verbinden
 
 **Mac:** Finder → Gehe zu → Mit Server verbinden (⌘K)
-- zu Hause: `smb://192.168.178.4/data`
-- unterwegs (VPN an): `smb://10.77.178.4/data`
+- zu Hause: `smb://192.168.178.9/data`
+- unterwegs (VPN an): `smb://10.77.178.9/data`
 
-**CachyOS (Dolphin):** Adresszeile `smb://192.168.178.4/data`
+**CachyOS (Dolphin):** Adresszeile `smb://192.168.178.9/data`
 
 **CachyOS dauerhaft einhängen** (optional):
 ```bash
@@ -126,7 +126,7 @@ sudo pacman -S cifs-utils
 sudo mkdir -p /mnt/proximoxi
 printf 'username=andreas\npassword=DEIN_SAMBA_PASSWORT\n' | sudo tee /root/.smb-proximoxi >/dev/null
 sudo chmod 600 /root/.smb-proximoxi
-echo '//192.168.178.4/data /mnt/proximoxi cifs credentials=/root/.smb-proximoxi,uid=1000,gid=1000,iocharset=utf8,_netdev,nofail,x-systemd.automount 0 0' | sudo tee -a /etc/fstab
+echo '//192.168.178.9/data /mnt/proximoxi cifs credentials=/root/.smb-proximoxi,uid=1000,gid=1000,iocharset=utf8,_netdev,nofail,x-systemd.automount 0 0' | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload && sudo mount -a
 ```
 

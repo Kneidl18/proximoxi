@@ -1,0 +1,5 @@
+ct_cores: 1
+ct_memory: 512
+ct_disk: 4
+ct_template_version: "xyz"
+ct_template: "local:vztmpl/debian-13-standard_{{ ct_template_version }}_amd64.tar.zst"

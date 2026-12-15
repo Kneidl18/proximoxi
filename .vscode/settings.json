@@ -1,0 +1,8 @@
+{
+    "cSpell.words": [
+        "andreas",
+        "proximoxi"
+    ],
+    // Ansible language server: use the project's pixi env (ansible-core + collections)
+    "ansible.python.interpreterPath": "${workspaceFolder}/.pixi/envs/default/bin/python"
+}

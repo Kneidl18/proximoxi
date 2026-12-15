@@ -1,0 +1,7 @@
+---
+- name: Lab setup
+  hosts: lab
+  gather_facts: true
+  roles:
+    - base
+    - samba

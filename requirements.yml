@@ -1,0 +1,5 @@
+---
+# pixi run ansible-galaxy collection install -r requirements.yml
+
+collections:
+  - name: community.docker

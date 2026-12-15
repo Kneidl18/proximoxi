@@ -11,12 +11,12 @@
 ## Container `vpn-gw` (CT 100)
 
 - Debian 13, unprivileged, 1 Core, 256 MB RAM, 2 GB Disk, Start at boot
-- IP: **192.168.178.2**
+- IP: **192.168.178.7**
 - WireGuard-Peer `proximoxi`, VPN-IP **10.77.0.40**
 - Config: `/etc/wireguard/proximoxi.conf`
 - Dienst: `systemctl enable --now wg-quick@proximoxi`
 - IP-Forwarding: `/etc/sysctl.d/99-forward.conf` → `net.ipv4.ip_forward=1`
-- PostUp/PostDown: FORWARD proximoxi ↔ eth0 + MASQUERADE für `10.77.0.0/23` (Heimnetz sieht VPN-Zugriffe als 192.168.178.2)
+- PostUp/PostDown: FORWARD proximoxi ↔ eth0 + MASQUERADE für `10.77.0.0/23` (Heimnetz sieht VPN-Zugriffe als 192.168.178.7)
   + **NETMAP** `PREROUTING -i %i -d 10.77.178.0/24 -j NETMAP --to 192.168.178.0/24`
 - Hub-Seite (Ansible-Repo `Programmieren/Python/akzienWarner/ansible_private_server`):
   neues Feld **`networks:`** am Gerät, `proximoxi` → `networks: [10.77.178.0/24]`.
@@ -24,7 +24,7 @@
   `client-wireguard.conf.j2` (AllowedIPs), `openvpn-ccd.j2` (push route), `validate.yml`.
   Zugriff haben Geräte mit `proximoxi` im `access` (mac, cachy).
 - Ausrollen: `pixi run render` → `pixi run check` → `pixi run vpn` → `pixi run vpn-clients` → Mac/Cachy-Config neu importieren
-- Proxmox von unterwegs: **`https://10.77.178.X:8006`** (über VPN), zu Hause `https://192.168.178.X:8006`
+- Proxmox von unterwegs: **`https://10.77.178.2:8006`** (über VPN), zu Hause `https://192.168.178.2:8006`
 
 Checks:
 ```bash
@@ -40,7 +40,7 @@ Hinweise:
 
 ## Zugriff von unterwegs per NETMAP
 
-Von unterwegs: Heimnetz-Host `192.168.178.X` → **`10.77.178.X`** (z. B. Proxmox `https://10.77.178.X:8006`). Zu Hause weiter `192.168.178.X`.
+Von unterwegs: Heimnetz-Host `192.168.178.x` → **`10.77.178.x`** (z. B. Proxmox `https://10.77.178.2:8006`). Zu Hause weiter `192.168.178.x`.
 
 Problem war: Fremdes Netz ist ebenfalls eine FRITZ!Box (192.168.178.0/24) → Kollision.
 Lösung: vpn-gw übersetzt `10.77.178.0/24 ⇄ 192.168.178.0/24` (NETMAP), Hub routet `10.77.178.0/24` zu `proximoxi`.
@@ -48,7 +48,7 @@ Lösung: vpn-gw übersetzt `10.77.178.0/24 ⇄ 192.168.178.0/24` (NETMAP), Hub r
 Debug-Checks, falls es mal wieder hakt:
 - Hub: `sudo wg show wg0 allowed-ips`, `ip route | grep 10.77.178`
 - vpn-gw: `iptables -t nat -L PREROUTING -v -n`
-- Mac: `grep AllowedIPs /opt/homebrew/etc/wireguard/mac.conf`, `sudo wg show`, `route -n get 10.77.178.2`
+- Mac: `grep AllowedIPs /opt/homebrew/etc/wireguard/mac.conf`, `sudo wg show`, `route -n get 10.77.178.7`
 
 ## Keys erneuern (`pixi run vpn-keys-renew`)
 
@@ -156,12 +156,34 @@ iptables -t nat -L -v -n | grep -E "NETMAP|MASQUERADE"
 Erwartet: 3 ACCEPT + DROP in `VPN_FWD`, 5 ACCEPT + DROP in `VPN_IN`, je eine NETMAP- und MASQUERADE-Regel. Nach `systemctl stop wg-quick@proximoxi` müssen alle wieder weg sein (`iptables -L -n` sauber).
 
 **4. Testen** (Mac, unterwegs, VPN an):
-- `ping 10.77.178.2`, Proxmox `https://10.77.178.X:8006` → geht
+- `ping 10.77.178.7`, Proxmox `https://10.77.178.2:8006` → geht
 - Paketzähler steigen: `iptables -L VPN_FWD -v -n` auf vpn-gw
 
 **Neues Gerät freischalten:** IP in `ALLOWED` ergänzen, `systemctl restart wg-quick@proximoxi` – zusätzlich zu `proximoxi` im `access` des Geräts auf dem Hub.
 
 **Nur bestimmte Ports erlauben** (statt ganzes LAN), z. B. nur Proxmox-Web für ein Gerät:
-`iptables -A VPN_FWD -s 10.77.0.20 -d 192.168.178.X -p tcp --dport 8006 -j ACCEPT`
+`iptables -A VPN_FWD -s 10.77.0.20 -d 192.168.178.2 -p tcp --dport 8006 -j ACCEPT`
 
 **Notfall:** Lässt sich immer über die Proxmox-Konsole von CT 100 reparieren; Zugriff aus dem Heimnetz (eth0) ist von diesen Regeln nicht betroffen.
+
+## Vorfall 13.12.2026: Heimnetz von unterwegs nicht erreichbar
+
+Symptom: `10.77.178.7` „antwortet“, `.2`/`.8` nicht.
+
+Ursache: **WireGuard-Tunnel auf dem Mac war weg** (vermutlich nach Sleep/Wake um 15:54; `wireguard-go` lief nicht mehr, `/var/run/wireguard/mac.name` vom 12.12. blieb liegen). Heimseite war in Ordnung.
+
+Belege:
+- Mac: kein `utun` mit `10.77.0.10`, keine `10.77.x`-Routen, `route -n get 10.77.178.2` → `en0`; `10.77.0.1` nicht erreichbar.
+- Die Antwort von `10.77.178.7` kam **nicht** von vpn-gw: TTL 59, `traceroute` läuft über die fremde FRITZ!Box ins Provider-Netz → dort gibt es zufällig auch eine `10.77.178.7`.
+- Hub: letzter Handshake vom Mac ~15:53, von `proximoxi` < 1 min → vpn-gw-Tunnel lebt; Route `10.77.178.0/24 dev wg0` vorhanden.
+
+Fix (nur Mac):
+```bash
+sudo wg-quick down mac   # falls Fehler: sudo rm /var/run/wireguard/mac.name
+sudo wg-quick up mac
+```
+
+Lehren:
+- Erst prüfen, ob der Tunnel auf dem Mac überhaupt steht (`route -n get 10.77.178.7` muss `utun…` zeigen) – ein Ping auf `10.77.x` kann ohne Tunnel von fremden Hosts beantwortet werden (TTL ansehen).
+- Tests vom Hub aus sind wertlos: die `output`-Kette auf mander verwirft alles, was der Hub selbst in einen Tunnel öffnet.
+- SSH-Key heißt `~/.ssh/home.arpa` (nicht `home_arpa`).

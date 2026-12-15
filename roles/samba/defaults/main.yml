@@ -1,0 +1,7 @@
+---
+samba_hosts_allow:
+  - 127.0.0.1
+
+samba_shares: []
+
+samba_server_name: "{{ inventory_hostname }}"

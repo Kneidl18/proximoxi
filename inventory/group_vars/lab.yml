@@ -1,0 +1,22 @@
+ansible_connection: community.docker.docker
+ansible_host: "{{ inventory_hostname }}"
+
+# samba
+samba_hosts_allow:
+  - 192.168.178.0/24
+  - 127.0.0.1
+
+samba_shares:
+  - name: data
+    path: /srv/data
+    valid_users: ["{{ samba_user }}"]
+  - name: media
+    path: /srv/media
+    valid_users: ["{{ samba_user }}"]
+    read_only: true
+  - name: backup
+    path: /srv/backup
+    valid_users: ["{{ samba_user }}"]
+    read_only: true
+
+samba_server_name: proximoxi

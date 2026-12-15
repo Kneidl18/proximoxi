@@ -1,0 +1,15 @@
+---
+argument_specs:
+  main:
+    short_description: Base setup for every host
+    options:
+      base_user:
+        type: str
+        required: true
+        description: Login user created on every host (also the Samba user)
+      base_user_uid:
+        type: int
+        default: 1000
+      base_packages:
+        type: list
+        elements: str

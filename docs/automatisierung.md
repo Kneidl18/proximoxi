@@ -52,9 +52,9 @@ Container-Liste als Daten statt als Klicks, z. B.:
 
 ```yaml
 pve_guests:
-  - { vmid: 100, name: vpn-gw,  ip: 192.168.178.2, cores: 1, memory: 256, disk: 2 }
-  - { vmid: 101, name: adguard, ip: 192.168.178.3, cores: 1, memory: 512, disk: 4, startup: "order=1" }
-  - { vmid: 102, name: samba,   ip: 192.168.178.4, cores: 1, memory: 512, disk: 4,
+  - { vmid: 100, name: vpn-gw,  ip: 192.168.178.7, cores: 1, memory: 256, disk: 2 }
+  - { vmid: 101, name: adguard, ip: 192.168.178.8, cores: 1, memory: 512, disk: 4, startup: "order=1" }
+  - { vmid: 102, name: samba,   ip: 192.168.178.9, cores: 1, memory: 512, disk: 4,
       mounts: { mp0: "/tank/data,mp=/srv/data" } }
 ```
 

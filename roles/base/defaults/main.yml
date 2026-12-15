@@ -1,0 +1,3 @@
+---
+base_packages: [curl, htop, vim, openssh-server]
+base_user_uid: 1000
